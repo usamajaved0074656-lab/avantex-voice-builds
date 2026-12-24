@@ -16,11 +16,12 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set -euo pipefail
-          cat part.* > AvanteX-Setup.exe
-          got=$(openssl dgst -sha512 -binary AvanteX-Setup.exe | base64 -w0)
+          cat part.* > ArzX-Setup.exe
+          got=$(openssl dgst -sha512 -binary ArzX-Setup.exe | base64 -w0)
           test "$got" = "$(sed -n 's/^sha512: //p' latest.yml)"
           v=${BRANCH#upload-}
-          gh release create "$v" --draft --title "AvanteX ${v#v}" --notes "AvanteX ${v#v} for Windows" --target main
-          gh release upload "$v" AvanteX-Setup.exe AvanteX-Setup.exe.blockmap latest.yml
+          gh release create "$v" --draft --title "ArzX ${v#v}" --notes "ArzX ${v#v} for Windows" --target main
+          cp ArzX-Setup.exe AvanteX-Setup.exe # the link people already have
+          gh release upload "$v" ArzX-Setup.exe AvanteX-Setup.exe ArzX-Setup.exe.blockmap latest.yml
           gh release edit "$v" --draft=false --latest
           git push origin --delete "$BRANCH"
