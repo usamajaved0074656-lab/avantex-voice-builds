@@ -1,0 +1,26 @@
+name: release
+on:
+  push:
+    branches: ['upload-v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          cat part.* > AvanteX-Setup.exe
+          got=$(openssl dgst -sha512 -binary AvanteX-Setup.exe | base64 -w0)
+          test "$got" = "$(sed -n 's/^sha512: //p' latest.yml)"
+          v=${BRANCH#upload-}
+          gh release create "$v" --draft --title "AvanteX ${v#v}" --notes "AvanteX ${v#v} for Windows" --target main
+          gh release upload "$v" AvanteX-Setup.exe AvanteX-Setup.exe.blockmap latest.yml
+          gh release edit "$v" --draft=false --latest
+          git push origin --delete "$BRANCH"
